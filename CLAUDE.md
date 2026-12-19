@@ -1,0 +1,34 @@
+# Deskling
+
+Mascotte de bureau en pixel art (Tauri 2 + React + TypeScript strict). Elle vit au-dessus de la barre des tâches ou du Dock. Windows 10/11 et macOS.
+
+## Commandes (pnpm, identiques sur Windows et macOS)
+
+- `pnpm app` : lance l'app en dev (`tauri dev`)
+- `pnpm app:demo` : idem, avec un scénario qui enchaîne réflexion, attente, fête, concentration et étirement
+- `pnpm test` : tests Vitest du moteur (dont le test de pureté)
+- `pnpm typecheck` : vérification TypeScript
+- `pnpm gen:sprites` : régénère les sprites provisoires de `skins/default/`
+- `pnpm tauri build` : build de production
+
+## Architecture
+
+- `src/engine/` : machine à états **pure**. Pas de React, de Tauri, de DOM, de `Date.now` ni de `Math.random` : `purity.test.ts` le vérifie. Le temps arrive par `dt`, le hasard par `rng.ts`.
+  - `body.ts` : états de base (idle, walk, sit, sleep, happy, grabbed, fall) et gravité
+  - `sessions.ts` : suivi des sessions Claude Code
+  - `activity.ts` : compteur pour les rappels de pause
+  - `index.ts` : `step` et `view`, surcouches (focus, rappel, agents) et choix de l'animation
+- `src/mascot-loop.ts` : relie le moteur à la fenêtre et au canvas
+- `src/render/` : chargement des skins et rendu canvas. On ne redessine que si la frame change.
+- `src/platform/` : **seul** endroit qui appelle Tauri (fenêtre, écrans). Coordonnées en pixels physiques.
+- `src-tauri/` : Rust réduit au minimum et commenté (le propriétaire débute en Rust).
+- `skins/<nom>/` : `spritesheet.png` + `skin.json`, une animation par ligne.
+- `docs/` : prompt initial et décisions d'architecture.
+
+## Conventions
+
+- Rien ne doit dépendre d'un shell : les scripts sont en Node (TS exécuté directement par Node ≥ 22.18).
+- Toute nouvelle permission de fenêtre va dans `src-tauri/capabilities/default.json`.
+- Ne jamais affirmer qu'un comportement visuel fonctionne sans l'avoir vu : demander au propriétaire de tester, en précisant l'OS.
+- Aucune télémétrie. Les hooks Claude Code ne transmettent que le type d'événement.
+- Le projet avance par étapes (voir `docs/prompt-initial.md`) : s'arrêter après chacune pour validation.

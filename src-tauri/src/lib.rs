@@ -1,9 +1,16 @@
 // Point d'entrée Rust de l'app. Toute la logique de la mascotte vit côté
 // TypeScript ; le Rust ne fait que ce que le JS ne peut pas faire.
 
+mod system;
+
 #[cfg_attr(mobile, tauri::mobile_entry_point)]
 pub fn run() {
     tauri::Builder::default()
+        // Lancement au démarrage de la session (désactivé par défaut : c'est
+        // l'utilisateur qui l'active depuis le menu). Sur macOS, passe par un LaunchAgent.
+        .plugin(tauri_plugin_autostart::Builder::new().build())
+        // Commandes Rust appelables depuis le JS avec `invoke("nom")`.
+        .invoke_handler(tauri::generate_handler![system::system_state])
         // `setup` s'exécute une fois, avant l'ouverture des fenêtres.
         // `_app` commence par `_` car il n'est utilisé que sur macOS : sans ça,
         // le compilateur signalerait une variable inutilisée sous Windows.

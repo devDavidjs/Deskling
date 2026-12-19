@@ -37,8 +37,9 @@ deskling/
 | Moniteurs | `availableMonitors()` + zone de travail de chaque écran (`workArea`, à vérifier dans 2.13), recalcul à chaque changement d'écran ou de DPI | Gère la barre des tâches ou le Dock à n'importe quel endroit |
 | Boucle | Pas de temps fixe dans le moteur ; rendu à la cadence de l'animation (8 à 12 fps) et non à 60 fps ; 2 à 4 fps quand elle dort ; arrêt complet quand elle est masquée ou en pause | Objectif < 2 % de CPU |
 | Barre système et menus | En **TypeScript** (`@tauri-apps/api/tray` et `menu`) | Moins de Rust pour toi |
-| Préférences | `tauri-plugin-store` | Stockage local simple |
+| Préférences | ~~`tauri-plugin-store`~~ → `localStorage` de la WebView (étape 3), versionné et validé | Aucune dépendance Rust de plus ; le Rust n'a pas besoin de lire les préférences |
 | Démarrage auto | `tauri-plugin-autostart`, désactivé par défaut | |
+| Barre système | Feature Cargo `tray-icon` obligatoire, sinon erreur « plugin tray not found » | |
 | Inactivité | Windows : `GetLastInputInfo`. macOS : `CGEventSourceSecondsSinceLastEventType`. Environ 15 lignes chacun | Donne **uniquement** une durée. Aucune permission d'accessibilité, aucune touche lue |
 | Réduction des animations | `matchMedia('(prefers-reduced-motion)')` dans la WebView | Les deux OS l'exposent à la WebView, à vérifier sur macOS |
 | Serveur local | `tiny_http` sur un thread Rust, port fixe configurable, émet un event Tauri vers le front | Petite dépendance, synchrone, facile à lire |

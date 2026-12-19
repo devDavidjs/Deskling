@@ -18,10 +18,15 @@ Mascotte de bureau en pixel art (Tauri 2 + React + TypeScript strict). Elle vit 
   - `sessions.ts` : suivi des sessions Claude Code
   - `activity.ts` : compteur pour les rappels de pause
   - `index.ts` : `step` et `view`, surcouches (focus, rappel, agents) et choix de l'animation
-- `src/mascot-loop.ts` : relie le moteur à la fenêtre et au canvas
+- `src/controller.ts` : orchestration (préférences, souris, barre système, autostart)
+- `src/mascot-loop.ts` : relie le moteur à la fenêtre et au canvas (état système interrogé chaque seconde)
+- `src/prefs.ts` : préférences dans le localStorage, versionnées et validées ; `src/i18n/` : FR/EN
 - `src/render/` : chargement des skins et rendu canvas. On ne redessine que si la frame change.
-- `src/platform/` : **seul** endroit qui appelle Tauri (fenêtre, écrans). Coordonnées en pixels physiques.
-- `src-tauri/` : Rust réduit au minimum et commenté (le propriétaire débute en Rust).
+- `src/platform/` : **seul** endroit qui appelle Tauri. Coordonnées en pixels physiques.
+  - `pointer.ts` : clics à travers les zones transparentes (interrogation du curseur, 100 à 500 ms), clic, glisser-déposer
+  - `tray.ts` : icône système et menu du clic droit, reconstruits à chaque changement
+  - `system-state.ts` : commande Rust `system_state` (inactivité et plein écran)
+- `src-tauri/` : Rust réduit au minimum et commenté (le propriétaire débute en Rust). `system.rs` contient une version par OS, choisie par `#[cfg]`.
 - `skins/<nom>/` : `spritesheet.png` + `skin.json`, une animation par ligne.
 - `docs/` : prompt initial et décisions d'architecture.
 

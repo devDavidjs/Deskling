@@ -1,39 +1,74 @@
 /**
  * Boucle principale : relie le moteur pur (src/engine) au monde réel
- * (fenêtre Tauri, canvas, réglages système).
+ * (fenêtre Tauri, canvas, état du système, préférences).
  */
-import { createState, step, view, type Command, type Env } from "./engine";
-import { readGround, showWindow, WindowMover } from "./platform/screen";
+import { createState, step, view, type Command, type Effect, type Env, type View } from "./engine";
+import { hideWindow, readGround, setWindowSize, showWindow, WindowMover, type Ground as ScreenGround } from "./platform/screen";
+import { readSystemState } from "./platform/system-state";
 import { randomSeed, watchReducedMotion } from "./platform/system";
 import { SpriteRenderer } from "./render/sprite-renderer";
 import type { LoadedSkin } from "./render/skin";
+import { SIZES, type Prefs } from "./prefs";
 
 const GROUND_REFRESH_MS = 3000;
+const SYSTEM_POLL_MS = 1000;
+const PAUSED_TICK_MS = 1000;
 
 export interface MascotHandle {
   send(command: Command): void;
+  /** Applique de nouvelles préférences (taille, pause, masquage, rappels). */
+  setPrefs(prefs: Prefs): void;
+  /** Relit l'écran sous la mascotte (après un glisser-déposer vers un autre écran). */
+  refreshGround(): Promise<void>;
+  windowPosition(): { x: number; y: number };
+  isOpaqueAt(cssX: number, cssY: number): boolean;
+  lastView(): View | null;
   stop(): void;
 }
 
-export function startMascot(canvas: HTMLCanvasElement, loaded: LoadedSkin): MascotHandle {
+const toEngineGround = (g: ScreenGround) => ({ minX: g.minX, maxX: g.maxX, groundY: g.y, scale: g.scaleFactor });
+
+export function startMascot(
+  canvas: HTMLCanvasElement,
+  loaded: LoadedSkin,
+  initialPrefs: Prefs,
+  onEffects: (effects: Effect[]) => void,
+): MascotHandle {
   let stopped = false;
+  let prefs = initialPrefs;
   let timer: ReturnType<typeof setTimeout> | undefined;
+  let systemTimer: ReturnType<typeof setInterval> | undefined;
   const queue: Command[] = [];
   let unwatchMotion = () => {};
+  const renderer = new SpriteRenderer(canvas, loaded);
+  const mover = new WindowMover();
+  let current: View | null = null;
+  let shown = false;
+
+  const env: Env = {
+    ground: { minX: 0, maxX: 0, groundY: 0, scale: 1 },
+    idleSeconds: 0,
+    fullscreen: false,
+    reducedMotion: false,
+    breaks: prefs.breaks,
+  };
+
+  const refreshGround = async () => {
+    env.ground = toEngineGround(await readGround());
+  };
+
+  /** Affiche ou masque la fenêtre selon les préférences et le plein écran. */
+  const syncVisibility = async () => {
+    const want = !prefs.hidden && !env.fullscreen;
+    if (want === shown) return;
+    shown = want;
+    await (want ? showWindow() : hideWindow());
+  };
 
   void (async () => {
-    const renderer = new SpriteRenderer(canvas, loaded);
-    const mover = new WindowMover();
-    const g = await readGround();
+    await setWindowSize(SIZES[prefs.size]);
+    await refreshGround();
     if (stopped) return;
-
-    const env: Env = {
-      ground: { minX: g.minX, maxX: g.maxX, groundY: g.y, scale: g.scaleFactor },
-      idleSeconds: 0, // étape 3 : lu côté Rust (durée seulement, jamais les touches)
-      fullscreen: false, // étape 3 : détection du plein écran
-      reducedMotion: false,
-      breaks: { enabled: false, intervalMin: 50, eyeRule: false }, // étape 3 : préférences
-    };
     unwatchMotion = watchReducedMotion((r) => (env.reducedMotion = r));
 
     let state = createState(randomSeed(), env);
@@ -41,15 +76,26 @@ export function startMascot(canvas: HTMLCanvasElement, loaded: LoadedSkin): Masc
     let lastGround = last;
 
     const render = () => {
-      const v = view(state, env);
-      renderer.draw(v.animation, v.animTime, v.facingRight);
-      mover.move(v.x, v.y);
-      return v;
+      current = view(state, env);
+      renderer.draw(current.animation, current.animTime, current.facingRight);
+      mover.move(current.x, current.y);
+      return current;
     };
 
     // Positionner AVANT d'afficher, pour éviter un flash au centre de l'écran.
     render();
-    await showWindow();
+    await syncVisibility();
+
+    // État du système : inactivité (durée seulement) et plein écran, une fois par seconde.
+    systemTimer = setInterval(() => {
+      void readSystemState()
+        .then((s) => {
+          env.idleSeconds = s.idleSeconds;
+          env.fullscreen = s.fullscreen;
+          return syncVisibility();
+        })
+        .catch(() => {});
+    }, SYSTEM_POLL_MS);
 
     const tick = async () => {
       if (stopped) return;
@@ -59,22 +105,43 @@ export function startMascot(canvas: HTMLCanvasElement, loaded: LoadedSkin): Masc
 
       if (now - lastGround > GROUND_REFRESH_MS) {
         lastGround = now;
-        const gr = await readGround();
-        env.ground = { minX: gr.minX, maxX: gr.maxX, groundY: gr.y, scale: gr.scaleFactor };
+        await refreshGround().catch(() => {});
       }
 
-      state = step(state, env, queue.splice(0), dt).state;
-      const v = render();
-      timer = setTimeout(() => void tick(), v.tickMs);
+      let delay: number;
+      if (prefs.paused) {
+        // En pause : le temps du moteur est figé, seules les commandes en attente sont vidées.
+        queue.length = 0;
+        delay = PAUSED_TICK_MS;
+      } else {
+        const res = step(state, env, queue.splice(0), dt);
+        state = res.state;
+        if (res.effects.length) onEffects(res.effects);
+        delay = render().tickMs;
+      }
+      if (!shown) delay = Math.max(delay, PAUSED_TICK_MS);
+      timer = setTimeout(() => void tick(), delay);
     };
     timer = setTimeout(() => void tick(), 33);
   })();
 
   return {
     send: (c) => queue.push(c),
+    setPrefs: (p) => {
+      const sizeChanged = p.size !== prefs.size;
+      prefs = p;
+      env.breaks = p.breaks;
+      void syncVisibility();
+      if (sizeChanged) void setWindowSize(SIZES[p.size]).then(refreshGround);
+    },
+    refreshGround,
+    windowPosition: () => mover.position,
+    isOpaqueAt: (x, y) => renderer.isOpaqueAt(x, y),
+    lastView: () => current,
     stop: () => {
       stopped = true;
       if (timer) clearTimeout(timer);
+      if (systemTimer) clearInterval(systemTimer);
       unwatchMotion();
     },
   };

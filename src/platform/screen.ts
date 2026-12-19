@@ -3,8 +3,9 @@
  * Toutes les coordonnées ici sont en pixels PHYSIQUES (ceux de l'OS),
  * pour éviter les arrondis entre écrans de DPI différents.
  */
-import { currentMonitor, getCurrentWindow, primaryMonitor } from "@tauri-apps/api/window";
-import { PhysicalPosition } from "@tauri-apps/api/dpi";
+import { currentMonitor, cursorPosition, getCurrentWindow, primaryMonitor } from "@tauri-apps/api/window";
+import { LogicalSize, PhysicalPosition } from "@tauri-apps/api/dpi";
+import { exit } from "@tauri-apps/api/app";
 
 /** La « ligne de sol » sur laquelle la mascotte marche : bas de la zone de travail. */
 export interface Ground {
@@ -44,6 +45,11 @@ export class WindowMover {
   private lastX = Number.NaN;
   private lastY = Number.NaN;
 
+  /** Dernière position demandée (évite un aller-retour IPC pour la lire). */
+  get position(): { x: number; y: number } {
+    return this.next ?? { x: this.lastX, y: this.lastY };
+  }
+
   move(x: number, y: number): void {
     const rx = Math.round(x);
     const ry = Math.round(y);
@@ -72,7 +78,26 @@ export async function showWindow(): Promise<void> {
   await getCurrentWindow().show();
 }
 
+export async function hideWindow(): Promise<void> {
+  await getCurrentWindow().hide();
+}
+
+/** Fenêtre carrée de `size` pixels logiques. */
+export async function setWindowSize(size: number): Promise<void> {
+  await getCurrentWindow().setSize(new LogicalSize(size, size));
+}
+
+/** Position du curseur à l'écran, en pixels physiques. */
+export async function readCursor(): Promise<{ x: number; y: number }> {
+  const p = await cursorPosition();
+  return { x: p.x, y: p.y };
+}
+
+/** true : les clics traversent la fenêtre et vont à l'app située dessous. */
+export async function setClickThrough(ignore: boolean): Promise<void> {
+  await getCurrentWindow().setIgnoreCursorEvents(ignore);
+}
+
 export async function quitApp(): Promise<void> {
-  // Fermer la seule fenêtre quitte l'app.
-  await getCurrentWindow().close();
+  await exit(0);
 }

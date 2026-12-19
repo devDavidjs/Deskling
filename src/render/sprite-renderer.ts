@@ -13,7 +13,8 @@ export class SpriteRenderer {
     private readonly canvas: HTMLCanvasElement,
     private readonly loaded: LoadedSkin,
   ) {
-    const ctx = canvas.getContext("2d");
+    // willReadFrequently : on lit souvent un pixel (isOpaqueAt), ça évite des copies GPU→CPU.
+    const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) throw new Error("canvas 2D indisponible");
     this.ctx = ctx;
   }
@@ -64,5 +65,22 @@ export class SpriteRenderer {
     }
     ctx.drawImage(image, frame * fw, anim.row * fh, fw, fh, flip ? canvas.width - dx - dw : dx, dy, dw, dh);
     ctx.restore();
+  }
+
+  /**
+   * Le pixel sous ce point (en pixels CSS, relatifs au canvas) est-il visible ?
+   * Sert à laisser passer les clics sur les zones transparentes.
+   * `margin` élargit un peu la zone cliquable autour du sprite (en pixels CSS).
+   */
+  isOpaqueAt(cssX: number, cssY: number, margin = 2): boolean {
+    const dpr = window.devicePixelRatio || 1;
+    const m = Math.round(margin * dpr);
+    const x = Math.round(cssX * dpr) - m;
+    const y = Math.round(cssY * dpr) - m;
+    const size = m * 2 + 1;
+    if (x + size <= 0 || y + size <= 0 || x >= this.canvas.width || y >= this.canvas.height) return false;
+    const data = this.ctx.getImageData(Math.max(0, x), Math.max(0, y), size, size).data;
+    for (let i = 3; i < data.length; i += 4) if (data[i] > 0) return true;
+    return false;
   }
 }

@@ -6,7 +6,14 @@
   "permissions": [
     "core:default",
     "core:window:allow-show",
+    "core:window:allow-hide",
     "core:window:allow-set-position",
-    "core:window:allow-close"
+    "core:window:allow-set-size",
+    "core:window:allow-set-ignore-cursor-events",
+    "core:app:allow-default-window-icon",
+    "core:app:allow-exit",
+    "autostart:allow-enable",
+    "autostart:allow-disable",
+    "autostart:allow-is-enabled"
   ]
 }

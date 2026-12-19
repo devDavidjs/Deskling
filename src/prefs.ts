@@ -8,6 +8,8 @@ import { LANGS, systemLang, type Lang } from "./i18n";
 
 export type Size = "small" | "medium" | "large";
 export const SIZES: Record<Size, number> = { small: 64, medium: 96, large: 128 }; // px logiques
+/** Bande transparente au-dessus du sprite, pour le badge des agents. */
+export const BADGE_BAND = 20;
 export const FOCUS_CHOICES = [25, 50] as const;
 export const BREAK_INTERVALS = [30, 50, 60, 90] as const;
 
@@ -18,7 +20,9 @@ export interface Prefs {
   paused: boolean;
   hidden: boolean;
   breaks: BreakSettings;
-  /** Étape 4 : afficher le nom du dossier du projet dans le badge des agents. */
+  /** Intégration Claude Code : serveur local activé. */
+  claudeIntegration: boolean;
+  /** Afficher le nom du dossier du projet dans le badge des agents. */
   showProjectName: boolean;
 }
 
@@ -33,6 +37,7 @@ export function defaultPrefs(): Prefs {
     paused: false,
     hidden: false,
     breaks: { enabled: false, intervalMin: 50, eyeRule: false },
+    claudeIntegration: true,
     showProjectName: true,
   };
 }
@@ -55,6 +60,7 @@ export function parsePrefs(raw: unknown): Prefs {
       intervalMin: (BREAK_INTERVALS as readonly number[]).includes(b.intervalMin as number) ? (b.intervalMin as number) : d.breaks.intervalMin,
       eyeRule: bool(b.eyeRule, d.breaks.eyeRule),
     },
+    claudeIntegration: bool(r.claudeIntegration, d.claudeIntegration),
     showProjectName: bool(r.showProjectName, d.showProjectName),
   };
 }

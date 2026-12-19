@@ -24,6 +24,15 @@ const fr = {
   autostart: "Lancer au démarrage",
   language: "Langue",
   quit: "Quitter",
+  claude: "Claude Code",
+  claudeEnabled: "Activer l'intégration",
+  claudeProjectName: "Afficher le nom du projet",
+  claudeRunning: "Actif (port {n})",
+  claudeError: "Indisponible : port {n} occupé ?",
+  claudeSetup: "Configuration : deskling hook-config",
+  badgeWaiting: "{label} · {n} min",
+  badgeWaitingNow: "{label} · <1 min",
+  badgeDefaultLabel: "Claude",
 } as const;
 
 type Key = keyof typeof fr;
@@ -50,6 +59,15 @@ const en: Record<Key, string> = {
   autostart: "Launch at login",
   language: "Language",
   quit: "Quit",
+  claude: "Claude Code",
+  claudeEnabled: "Enable integration",
+  claudeProjectName: "Show project name",
+  claudeRunning: "Running (port {n})",
+  claudeError: "Unavailable: port {n} in use?",
+  claudeSetup: "Setup: deskling hook-config",
+  badgeWaiting: "{label} · {n} min",
+  badgeWaitingNow: "{label} · <1 min",
+  badgeDefaultLabel: "Claude",
 };
 
 const dictionaries: Record<Lang, Record<Key, string>> = { fr, en };

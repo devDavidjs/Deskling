@@ -103,6 +103,14 @@ describe("moteur : surcouches et animation affichée", () => {
     expect(v.tickMs).toBe(TICK_MS.sleeping);
   });
 
+  it("un agent qui attend la réveille visuellement, même si l'utilisateur est absent", () => {
+    const e = makeEnv({ idleSeconds: 600 });
+    let s = runFor(createState(1, e), e, 100).state;
+    expect(view(s, e).animation).toBe("sleep");
+    s = runFor(s, e, 100, [{ type: "agent", sessionId: "a", kind: "waiting" }]).state;
+    expect(view(s, e).animation).toBe("wave");
+  });
+
   it("animTime repart de zéro quand l'animation change", () => {
     let s = runFor(createState(1, env), env, 2000).state;
     s = runFor(s, env, 99, [{ type: "click" }]).state;

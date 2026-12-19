@@ -24,7 +24,14 @@ describe("sessions d'agents", () => {
     ]);
     const s = summarize(sessions, 1000);
     expect(s).toMatchObject({ working: 2, waiting: 1, done: 0 });
-    expect(s.longestWaiting).toEqual({ id: "b", label: "web", waitingMs: 970 });
+    expect(s.longestWaiting).toEqual({ id: "b", label: "web", window: undefined, waitingMs: 970 });
+  });
+
+  it("garde la fenêtre du terminal connue et la remonte pour la session qui attend", () => {
+    let sessions: Sessions = {};
+    sessions = applyAgentEvent(sessions, { type: "agent", sessionId: "a", kind: "prompt", window: "42" }, 0).sessions;
+    sessions = applyAgentEvent(sessions, ev("a", "waiting"), 5).sessions;
+    expect(summarize(sessions, 10).longestWaiting?.window).toBe("42");
   });
 
   it("garde le libellé connu même si un événement suivant n'en a pas", () => {

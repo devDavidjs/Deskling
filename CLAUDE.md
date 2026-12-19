@@ -9,6 +9,8 @@ Mascotte de bureau en pixel art (Tauri 2 + React + TypeScript strict). Elle vit 
 - `pnpm test` : tests Vitest du moteur (dont le test de pureté)
 - `pnpm typecheck` : vérification TypeScript
 - `pnpm gen:sprites` : régénère les sprites provisoires de `skins/default/`
+- `pnpm hooks:config` : affiche la config de hooks Claude Code pour le binaire de dev (voir docs/claude-code.md)
+- `cd src-tauri && cargo test --lib` : tests Rust (validation des événements reçus)
 - `pnpm tauri build` : build de production
 
 ## Architecture
@@ -27,6 +29,7 @@ Mascotte de bureau en pixel art (Tauri 2 + React + TypeScript strict). Elle vit 
   - `tray.ts` : icône système et menu du clic droit, reconstruits à chaque changement
   - `system-state.ts` : commande Rust `system_state` (inactivité et plein écran)
 - `src-tauri/` : Rust réduit au minimum et commenté (le propriétaire débute en Rust). `system.rs` contient une version par OS, choisie par `#[cfg]`.
+  - `server.rs` : serveur HTTP 127.0.0.1 + token ; `hook_cli.rs` : `deskling hook <type>` (toujours code 0) et `hook-config` ; `hook_config.rs` : port et token ; `focus.rs` : fenêtre du terminal (Windows)
 - `skins/<nom>/` : `spritesheet.png` + `skin.json`, une animation par ligne.
 - `docs/` : prompt initial et décisions d'architecture.
 
@@ -35,5 +38,5 @@ Mascotte de bureau en pixel art (Tauri 2 + React + TypeScript strict). Elle vit 
 - Rien ne doit dépendre d'un shell : les scripts sont en Node (TS exécuté directement par Node ≥ 22.18).
 - Toute nouvelle permission de fenêtre va dans `src-tauri/capabilities/default.json`.
 - Ne jamais affirmer qu'un comportement visuel fonctionne sans l'avoir vu : demander au propriétaire de tester, en précisant l'OS.
-- Aucune télémétrie. Les hooks Claude Code ne transmettent que le type d'événement.
+- Aucune télémétrie. Les hooks Claude Code ne transmettent que le type d'événement, l'identifiant de session, le nom du dossier et la fenêtre du terminal, jamais de prompt ni de code. Ne jamais modifier `~/.claude/settings.json` de l'utilisateur.
 - Le projet avance par étapes (voir `docs/prompt-initial.md`) : s'arrêter après chacune pour validation.

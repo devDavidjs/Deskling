@@ -87,9 +87,11 @@ export function createState(seed: number, env: Env): MascotState {
 
 function pickAnimation(s: MascotState, agents: SessionSummary): AnimationName {
   const k = s.body.kind;
-  if (k === "grabbed" || k === "fall" || k === "sleep" || k === "happy") return k;
-  if (s.activity.reminder) return "stretch";
+  if (k === "grabbed" || k === "fall" || k === "happy") return k;
+  // Un agent qui attend passe AVANT le sommeil : c'est le signal qu'on doit voir en revenant.
   if (agents.waiting > 0) return "wave";
+  if (k === "sleep") return k;
+  if (s.activity.reminder) return "stretch";
   if (s.focus) return "focus";
   if (agents.working > 0 && (k === "idle" || k === "sit")) return "think";
   return k;

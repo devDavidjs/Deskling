@@ -8,7 +8,7 @@ import { readSystemState } from "./platform/system-state";
 import { randomSeed, watchReducedMotion } from "./platform/system";
 import { SpriteRenderer } from "./render/sprite-renderer";
 import type { LoadedSkin } from "./render/skin";
-import { SIZES, type Prefs } from "./prefs";
+import { BADGE_BAND, SIZES, type Prefs } from "./prefs";
 
 const GROUND_REFRESH_MS = 3000;
 const SYSTEM_POLL_MS = 1000;
@@ -33,6 +33,8 @@ export function startMascot(
   loaded: LoadedSkin,
   initialPrefs: Prefs,
   onEffects: (effects: Effect[]) => void,
+  /** Texte du badge pour une vue donnée (null = pas de badge). */
+  badgeFor: (view: View) => string | null = () => null,
 ): MascotHandle {
   let stopped = false;
   let prefs = initialPrefs;
@@ -66,7 +68,7 @@ export function startMascot(
   };
 
   void (async () => {
-    await setWindowSize(SIZES[prefs.size]);
+    await setWindowSize(SIZES[prefs.size], SIZES[prefs.size] + BADGE_BAND);
     await refreshGround();
     if (stopped) return;
     unwatchMotion = watchReducedMotion((r) => (env.reducedMotion = r));
@@ -77,7 +79,7 @@ export function startMascot(
 
     const render = () => {
       current = view(state, env);
-      renderer.draw(current.animation, current.animTime, current.facingRight);
+      renderer.draw(current.animation, current.animTime, current.facingRight, badgeFor(current));
       mover.move(current.x, current.y);
       return current;
     };
@@ -132,7 +134,7 @@ export function startMascot(
       prefs = p;
       env.breaks = p.breaks;
       void syncVisibility();
-      if (sizeChanged) void setWindowSize(SIZES[p.size]).then(refreshGround);
+      if (sizeChanged) void setWindowSize(SIZES[p.size], SIZES[p.size] + BADGE_BAND).then(refreshGround);
     },
     refreshGround,
     windowPosition: () => mover.position,

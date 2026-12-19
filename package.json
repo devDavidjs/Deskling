@@ -13,7 +13,8 @@
     "tauri": "tauri",
     "app": "tauri dev",
     "app:demo": "tauri dev --config src-tauri/tauri.demo.conf.json",
-    "gen:sprites": "node scripts/gen-placeholder-sprites.ts"
+    "gen:sprites": "node scripts/gen-placeholder-sprites.ts",
+    "hooks:config": "node scripts/hooks-config.ts"
   },
   "dependencies": {
     "@tauri-apps/api": "^2.13.0",

@@ -7,12 +7,14 @@ import { Menu, type CheckMenuItemOptions, type MenuItemOptions, type PredefinedM
 import { TrayIcon } from "@tauri-apps/api/tray";
 import { LANG_NAMES, LANGS, t, type Lang } from "../i18n";
 import { BREAK_INTERVALS, FOCUS_CHOICES, SIZES, type Prefs, type Size } from "../prefs";
+import type { ServerStatus } from "./agents";
 
 export interface MenuModel {
   prefs: Prefs;
   focusRemainingMs: number | null;
   focusToday: number;
   autostart: boolean;
+  server: ServerStatus | null;
 }
 
 export interface MenuActions {
@@ -24,6 +26,8 @@ export interface MenuActions {
   setSize(size: Size): void;
   setAutostart(on: boolean): void;
   setLang(lang: Lang): void;
+  setClaudeIntegration(on: boolean): void;
+  setShowProjectName(on: boolean): void;
   quit(): void;
 }
 
@@ -63,6 +67,18 @@ function trayItems(m: MenuModel, a: MenuActions): Item[] {
         ),
         SEP,
         { text: t(L, "eyeRule"), checked: breaks.eyeRule, enabled: breaks.enabled, action: () => a.setBreaks({ eyeRule: !breaks.eyeRule }) },
+      ],
+    },
+    {
+      text: t(L, "claude"),
+      items: [
+        { text: t(L, "claudeEnabled"), checked: m.prefs.claudeIntegration, action: () => a.setClaudeIntegration(!m.prefs.claudeIntegration) },
+        { text: t(L, "claudeProjectName"), checked: m.prefs.showProjectName, enabled: m.prefs.claudeIntegration, action: () => a.setShowProjectName(!m.prefs.showProjectName) },
+        SEP,
+        ...(m.prefs.claudeIntegration && m.server
+          ? [{ text: t(L, m.server.running ? "claudeRunning" : "claudeError", { n: m.server.port }), enabled: false } as Item]
+          : []),
+        { text: t(L, "claudeSetup"), enabled: false },
       ],
     },
     SEP,

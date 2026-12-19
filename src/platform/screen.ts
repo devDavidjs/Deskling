@@ -82,9 +82,9 @@ export async function hideWindow(): Promise<void> {
   await getCurrentWindow().hide();
 }
 
-/** Fenêtre carrée de `size` pixels logiques. */
-export async function setWindowSize(size: number): Promise<void> {
-  await getCurrentWindow().setSize(new LogicalSize(size, size));
+/** Taille de la fenêtre en pixels logiques. */
+export async function setWindowSize(width: number, height: number): Promise<void> {
+  await getCurrentWindow().setSize(new LogicalSize(width, height));
 }
 
 /** Position du curseur à l'écran, en pixels physiques. */

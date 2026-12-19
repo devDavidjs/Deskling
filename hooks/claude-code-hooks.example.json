@@ -1,0 +1,101 @@
+{
+  "hooks": {
+    "Notification": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook",
+              "waiting"
+            ],
+            "async": true,
+            "command": "CHEMIN/VERS/deskling(.exe)",
+            "timeout": 5,
+            "type": "command"
+          }
+        ],
+        "matcher": "idle_prompt|elicitation_dialog|agent_needs_input"
+      }
+    ],
+    "PermissionRequest": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook",
+              "waiting"
+            ],
+            "async": true,
+            "command": "CHEMIN/VERS/deskling(.exe)",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "PreToolUse": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook",
+              "tool"
+            ],
+            "async": true,
+            "command": "CHEMIN/VERS/deskling(.exe)",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "SessionEnd": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook",
+              "end"
+            ],
+            "async": true,
+            "command": "CHEMIN/VERS/deskling(.exe)",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "Stop": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook",
+              "stop"
+            ],
+            "async": true,
+            "command": "CHEMIN/VERS/deskling(.exe)",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ],
+    "UserPromptSubmit": [
+      {
+        "hooks": [
+          {
+            "args": [
+              "hook",
+              "prompt"
+            ],
+            "async": true,
+            "command": "CHEMIN/VERS/deskling(.exe)",
+            "timeout": 5,
+            "type": "command"
+          }
+        ]
+      }
+    ]
+  }
+}

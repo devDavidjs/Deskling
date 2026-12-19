@@ -3,7 +3,9 @@
  */
 import { disable as disableAutostart, enable as enableAutostart, isEnabled as autostartEnabled } from "@tauri-apps/plugin-autostart";
 import { isDemo, runDemo } from "./demo";
-import type { Effect } from "./engine";
+import type { Effect, View } from "./engine";
+import { t } from "./i18n";
+import { focusTerminal, onAgentEvent, setServerEnabled, type ServerStatus } from "./platform/agents";
 import { startMascot } from "./mascot-loop";
 import { setupPointer } from "./platform/pointer";
 import { quitApp } from "./platform/screen";
@@ -16,6 +18,9 @@ export function startController(canvas: HTMLCanvasElement, skin: LoadedSkin): ()
   let autostart = false;
   let tray: TrayHandle | null = null;
   let focusToday = focusCountToday();
+  let server: ServerStatus | null = null;
+  let stopped = false;
+  let unlistenAgents = () => {};
 
   const refreshMenus = () => void tray?.refresh().catch(() => {});
 
@@ -26,7 +31,34 @@ export function startController(canvas: HTMLCanvasElement, skin: LoadedSkin): ()
     }
   };
 
-  const mascot = startMascot(canvas, skin, prefs, onEffects);
+  /** Badge : session qui attend (nom du dossier + durée), sinon nombre de sessions au travail. */
+  const badgeFor = (v: View): string | null => {
+    const L = prefs.lang;
+    const w = v.agents.longestWaiting;
+    if (w) {
+      const label = (prefs.showProjectName && w.label) || t(L, "badgeDefaultLabel");
+      const min = Math.floor(w.waitingMs / 60_000);
+      // Le compteur suit le nom pour ne jamais être coupé par la troncature : « api +1 · 3 min ».
+      const who = v.agents.waiting > 1 ? `${label} +${v.agents.waiting - 1}` : label;
+      return min < 1 ? t(L, "badgeWaitingNow", { label: who }) : t(L, "badgeWaiting", { label: who, n: min });
+    }
+    return v.agents.working >= 2 ? `⚙ ${v.agents.working}` : null;
+  };
+
+  const mascot = startMascot(canvas, skin, prefs, onEffects, badgeFor);
+
+  const applyServer = (enabled: boolean) => {
+    void setServerEnabled(enabled)
+      .then((st) => {
+        server = st;
+        refreshMenus();
+      })
+      .catch(() => {});
+  };
+  applyServer(prefs.claudeIntegration);
+  void onAgentEvent((ev) => {
+    mascot.send({ type: "agent", sessionId: ev.sessionId, kind: ev.kind, label: ev.label, window: ev.window });
+  }).then((un) => (stopped ? un() : (unlistenAgents = un)));
 
   const update = (patch: Partial<Prefs>) => {
     prefs = { ...prefs, ...patch };
@@ -40,6 +72,7 @@ export function startController(canvas: HTMLCanvasElement, skin: LoadedSkin): ()
     focusRemainingMs: mascot.lastView()?.focusRemainingMs ?? null,
     focusToday,
     autostart,
+    server,
   });
 
   const actions: MenuActions = {
@@ -56,6 +89,11 @@ export function startController(canvas: HTMLCanvasElement, skin: LoadedSkin): ()
     setBreaks: (patch) => update({ breaks: { ...prefs.breaks, ...patch } }),
     setSize: (size) => update({ size }),
     setLang: (lang) => update({ lang }),
+    setClaudeIntegration: (on) => {
+      update({ claudeIntegration: on });
+      applyServer(on);
+    },
+    setShowProjectName: (on) => update({ showProjectName: on }),
     setAutostart: (on) => {
       void (on ? enableAutostart() : disableAutostart())
         .then(autostartEnabled)
@@ -82,7 +120,12 @@ export function startController(canvas: HTMLCanvasElement, skin: LoadedSkin): ()
   const stopPointer = setupPointer(canvas, {
     windowPosition: mascot.windowPosition,
     isOpaqueAt: mascot.isOpaqueAt,
-    onClick: () => mascot.send({ type: "click" }),
+    onClick: () => {
+      mascot.send({ type: "click" });
+      // Une session attend : on ramène son terminal au premier plan (au mieux).
+      const win = mascot.lastView()?.agents.longestWaiting?.window;
+      if (win) void focusTerminal(win).catch(() => {});
+    },
     onGrab: (x, y) => mascot.send({ type: "grab", x, y }),
     onDrag: (x, y) => mascot.send({ type: "drag", x, y }),
     // Relire l'écran AVANT de lâcher : on a pu la déposer sur un autre écran.
@@ -93,6 +136,8 @@ export function startController(canvas: HTMLCanvasElement, skin: LoadedSkin): ()
   const stopDemo = isDemo() ? runDemo(mascot.send) : () => {};
 
   return () => {
+    stopped = true;
+    unlistenAgents();
     stopDemo();
     stopPointer();
     clearInterval(menuTimer);

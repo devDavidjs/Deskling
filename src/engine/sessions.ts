@@ -18,6 +18,8 @@ export interface AgentEvent {
   kind: AgentEventKind;
   /** Nom du dossier du projet, si l'utilisateur l'autorise. */
   label?: string;
+  /** Identifiant opaque de la fenêtre du terminal (pour la ramener au premier plan). */
+  window?: string;
 }
 
 export type SessionStatus = "working" | "waiting" | "done";
@@ -25,6 +27,7 @@ export type SessionStatus = "working" | "waiting" | "done";
 export interface Session {
   id: string;
   label?: string;
+  window?: string;
   status: SessionStatus;
   /** Instant (ms, horloge du moteur) du dernier changement de statut. */
   since: number;
@@ -57,6 +60,7 @@ export function applyAgentEvent(
   const next: Session = {
     id: ev.sessionId,
     label: ev.label ?? prev?.label,
+    window: ev.window ?? prev?.window,
     status,
     since: changed || !prev ? t : prev.since,
     last: t,
@@ -85,7 +89,7 @@ export interface SessionSummary {
   waiting: number;
   done: number;
   /** La session qui attend depuis le plus longtemps (pour la bulle « api ⏳ 3 min »). */
-  longestWaiting?: { id: string; label?: string; waitingMs: number };
+  longestWaiting?: { id: string; label?: string; window?: string; waitingMs: number };
 }
 
 export function summarize(sessions: Sessions, t: number): SessionSummary {
@@ -95,7 +99,7 @@ export function summarize(sessions: Sessions, t: number): SessionSummary {
     if (s.status === "waiting") {
       const waitingMs = t - s.since;
       if (!summary.longestWaiting || waitingMs > summary.longestWaiting.waitingMs)
-        summary.longestWaiting = { id: s.id, label: s.label, waitingMs };
+        summary.longestWaiting = { id: s.id, label: s.label, window: s.window, waitingMs };
     }
   }
   return summary;

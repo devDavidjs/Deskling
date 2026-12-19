@@ -1,0 +1,7 @@
+# Fins de ligne LF partout (développement sur Windows et macOS)
+* text=auto eol=lf
+
+# Binaires
+*.png binary
+*.ico binary
+*.icns binary

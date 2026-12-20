@@ -1,7 +1,5 @@
 import { useEffect, useRef } from "react";
-import skinJson from "../skins/default/skin.json";
-import spritesheetUrl from "../skins/default/spritesheet.png";
-import { loadSkin, type Skin } from "./render/skin";
+import { loadCatalog } from "./render/skin-catalog";
 import { startController } from "./controller";
 
 export default function App() {
@@ -10,9 +8,9 @@ export default function App() {
   useEffect(() => {
     let cancelled = false;
     let stop = () => {};
-    void loadSkin(skinJson as Skin, spritesheetUrl).then((loaded) => {
-      if (cancelled || !canvasRef.current) return;
-      stop = startController(canvasRef.current, loaded);
+    void loadCatalog().then((catalog) => {
+      if (cancelled || !canvasRef.current || catalog.entries.length === 0) return;
+      stop = startController(canvasRef.current, catalog);
     });
     return () => {
       cancelled = true;

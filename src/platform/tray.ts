@@ -15,6 +15,8 @@ export interface MenuModel {
   focusToday: number;
   autostart: boolean;
   server: ServerStatus | null;
+  skins: Array<{ id: string; name: string }>;
+  userSkinDir: string;
 }
 
 export interface MenuActions {
@@ -28,6 +30,8 @@ export interface MenuActions {
   setLang(lang: Lang): void;
   setClaudeIntegration(on: boolean): void;
   setShowProjectName(on: boolean): void;
+  setSkin(id: string): void;
+  reloadSkins(): void;
   quit(): void;
 }
 
@@ -91,6 +95,15 @@ function trayItems(m: MenuModel, a: MenuActions): Item[] {
           action: () => a.setSize(s),
         }),
       ),
+    },
+    {
+      text: t(L, "skin"),
+      items: [
+        ...m.skins.map((sk): Item => ({ text: sk.name, checked: m.prefs.skin === sk.id, action: () => a.setSkin(sk.id) })),
+        SEP,
+        { text: t(L, "skinReload"), action: () => a.reloadSkins() },
+        ...(m.userSkinDir ? [{ text: t(L, "skinFolder", { path: m.userSkinDir }), enabled: false } as Item] : []),
+      ],
     },
     { text: t(L, "language"), items: LANGS.map((l): Item => ({ text: LANG_NAMES[l], checked: L === l, action: () => a.setLang(l) })) },
     { text: t(L, "autostart"), checked: m.autostart, action: () => a.setAutostart(!m.autostart) },

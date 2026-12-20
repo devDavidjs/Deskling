@@ -1,29 +1,17 @@
-/** Format d'un skin : un dossier avec spritesheet.png + skin.json (documenté à l'étape 5). */
-export interface SkinAnimation {
-  /** Ligne de la spritesheet (0 = première ligne). */
-  row: number;
-  frames: number;
-  fps: number;
-  loop: boolean;
-}
+/** Format d'un skin : un dossier avec spritesheet.png + skin.json (voir docs/skins.md). */
+import type { SkinAnimationJson, SkinJson } from "./skin-validate";
 
-export interface Skin {
-  name: string;
-  frameWidth: number;
-  frameHeight: number;
-  /** Direction dans laquelle la créature regarde dans le PNG. */
-  facing: "left" | "right";
-  animations: Record<string, SkinAnimation>;
-}
+export type SkinAnimation = SkinAnimationJson;
+export type Skin = SkinJson;
 
 export interface LoadedSkin {
   skin: Skin;
   image: HTMLImageElement;
 }
 
-export async function loadSkin(skin: Skin, imageUrl: string): Promise<LoadedSkin> {
+export async function loadImage(url: string): Promise<HTMLImageElement> {
   const image = new Image();
-  image.src = imageUrl;
+  image.src = url;
   await image.decode();
-  return { skin, image };
+  return image;
 }

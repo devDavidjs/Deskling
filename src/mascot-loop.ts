@@ -23,6 +23,7 @@ export interface MascotHandle {
   windowPosition(): { x: number; y: number };
   isOpaqueAt(cssX: number, cssY: number): boolean;
   lastView(): View | null;
+  setSkin(loaded: LoadedSkin): void;
   stop(): void;
 }
 
@@ -140,6 +141,7 @@ export function startMascot(
     windowPosition: () => mover.position,
     isOpaqueAt: (x, y) => renderer.isOpaqueAt(x, y),
     lastView: () => current,
+    setSkin: (l) => renderer.setSkin(l),
     stop: () => {
       stopped = true;
       if (timer) clearTimeout(timer);

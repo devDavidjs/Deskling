@@ -8,7 +8,8 @@ Mascotte de bureau en pixel art (Tauri 2 + React + TypeScript strict). Elle vit 
 - `pnpm app:demo` : idem, avec un scénario qui enchaîne réflexion, attente, fête, concentration et étirement
 - `pnpm test` : tests Vitest du moteur (dont le test de pureté)
 - `pnpm typecheck` : vérification TypeScript
-- `pnpm gen:sprites` : régénère les sprites provisoires de `skins/default/`
+- `pnpm gen:sprites` : régénère les sprites provisoires de `skins/default/` (`--palette menthe --out skins/menthe` pour la variante)
+- `pnpm skin:validate [dossier]` : valide un ou tous les skins (code 1 si erreur)
 - `pnpm hooks:config` : affiche la config de hooks Claude Code pour le binaire de dev (voir docs/claude-code.md)
 - `cd src-tauri && cargo test --lib` : tests Rust (validation des événements reçus)
 - `pnpm tauri build` : build de production
@@ -23,14 +24,16 @@ Mascotte de bureau en pixel art (Tauri 2 + React + TypeScript strict). Elle vit 
 - `src/controller.ts` : orchestration (préférences, souris, barre système, autostart)
 - `src/mascot-loop.ts` : relie le moteur à la fenêtre et au canvas (état système interrogé chaque seconde)
 - `src/prefs.ts` : préférences dans le localStorage, versionnées et validées ; `src/i18n/` : FR/EN
-- `src/render/` : chargement des skins et rendu canvas. On ne redessine que si la frame change.
+- `src/render/` : rendu canvas (on ne redessine que si la frame change) et skins
+  - `skin-validate.ts` : validateur pur de `skin.json` (partagé app + script)
+  - `skin-catalog.ts` : skins embarqués (`import.meta.glob`) + skins utilisateur (commande Rust `list_user_skins`)
 - `src/platform/` : **seul** endroit qui appelle Tauri. Coordonnées en pixels physiques.
   - `pointer.ts` : clics à travers les zones transparentes (interrogation du curseur, 100 à 500 ms), clic, glisser-déposer
   - `tray.ts` : icône système et menu du clic droit, reconstruits à chaque changement
   - `system-state.ts` : commande Rust `system_state` (inactivité et plein écran)
 - `src-tauri/` : Rust réduit au minimum et commenté (le propriétaire débute en Rust). `system.rs` contient une version par OS, choisie par `#[cfg]`.
-  - `server.rs` : serveur HTTP 127.0.0.1 + token ; `hook_cli.rs` : `deskling hook <type>` (toujours code 0) et `hook-config` ; `hook_config.rs` : port et token ; `focus.rs` : fenêtre du terminal (Windows)
-- `skins/<nom>/` : `spritesheet.png` + `skin.json`, une animation par ligne.
+  - `server.rs` : serveur HTTP 127.0.0.1 + token ; `hook_cli.rs` : `deskling hook <type>` (toujours code 0) et `hook-config` ; `hook_config.rs` : port et token ; `focus.rs` : fenêtre du terminal (Windows) ; `skins.rs` : lecture des skins du dossier utilisateur
+- `skins/<nom>/` : `spritesheet.png` + `skin.json`, une animation par ligne. Guide : `docs/skins.md` ; skill `/new-skin`.
 - `docs/` : prompt initial et décisions d'architecture.
 
 ## Conventions

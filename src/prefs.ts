@@ -20,6 +20,8 @@ export interface Prefs {
   paused: boolean;
   hidden: boolean;
   breaks: BreakSettings;
+  /** Identifiant du skin : "default", "menthe"… ou "user:<dossier>". */
+  skin: string;
   /** Intégration Claude Code : serveur local activé. */
   claudeIntegration: boolean;
   /** Afficher le nom du dossier du projet dans le badge des agents. */
@@ -37,6 +39,7 @@ export function defaultPrefs(): Prefs {
     paused: false,
     hidden: false,
     breaks: { enabled: false, intervalMin: 50, eyeRule: false },
+    skin: "default",
     claudeIntegration: true,
     showProjectName: true,
   };
@@ -60,6 +63,7 @@ export function parsePrefs(raw: unknown): Prefs {
       intervalMin: (BREAK_INTERVALS as readonly number[]).includes(b.intervalMin as number) ? (b.intervalMin as number) : d.breaks.intervalMin,
       eyeRule: bool(b.eyeRule, d.breaks.eyeRule),
     },
+    skin: typeof r.skin === "string" && r.skin.length > 0 && r.skin.length <= 100 ? r.skin : d.skin,
     claudeIntegration: bool(r.claudeIntegration, d.claudeIntegration),
     showProjectName: bool(r.showProjectName, d.showProjectName),
   };

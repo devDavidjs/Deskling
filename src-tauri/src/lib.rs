@@ -5,6 +5,7 @@ mod focus;
 mod hook_cli;
 mod hook_config;
 mod server;
+mod skins;
 mod system;
 
 /// Mode ligne de commande (`deskling hook ...`) : renvoie le code de sortie, ou None
@@ -25,7 +26,8 @@ pub fn run() {
         .invoke_handler(tauri::generate_handler![
             system::system_state,
             server::set_server_enabled,
-            focus::focus_terminal
+            focus::focus_terminal,
+            skins::list_user_skins
         ])
         // `setup` s'exécute une fois, avant l'ouverture des fenêtres.
         // `_app` commence par `_` car il n'est utilisé que sur macOS : sans ça,

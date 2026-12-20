@@ -17,21 +17,53 @@ import { fileURLToPath } from "node:url";
 const FRAME = 32; // taille d'une frame en pixels (carrée)
 
 type RGBA = readonly [number, number, number, number];
-const C = {
-  outline: [74, 42, 38, 255],
-  body: [244, 162, 120, 255],
-  shade: [222, 128, 94, 255],
-  belly: [255, 214, 180, 255],
+// Palettes disponibles : pnpm gen:sprites -- --palette menthe --out skins/menthe
+const shared = {
   eye: [40, 24, 28, 255],
   shine: [255, 255, 255, 255],
-  blush: [240, 120, 120, 255],
-  leaf: [104, 180, 92, 255],
-  leafDark: [60, 120, 60, 255],
-  foot: [150, 82, 64, 255],
   gear: [70, 74, 92, 255],
   gearLight: [130, 138, 170, 255],
   spark: [255, 220, 90, 255],
 } satisfies Record<string, RGBA>;
+const PALETTES = {
+  peche: {
+    label: "Deskling (pêche)",
+    outline: [74, 42, 38, 255],
+    body: [244, 162, 120, 255],
+    shade: [222, 128, 94, 255],
+    belly: [255, 214, 180, 255],
+    blush: [240, 120, 120, 255],
+    leaf: [104, 180, 92, 255],
+    leafDark: [60, 120, 60, 255],
+    foot: [150, 82, 64, 255],
+  },
+  menthe: {
+    label: "Deskling (menthe)",
+    outline: [30, 60, 58, 255],
+    body: [128, 214, 186, 255],
+    shade: [92, 182, 156, 255],
+    belly: [214, 246, 232, 255],
+    blush: [244, 150, 160, 255],
+    leaf: [236, 128, 96, 255],
+    leafDark: [176, 80, 60, 255],
+    foot: [62, 120, 110, 255],
+  },
+} as const;
+type PaletteName = keyof typeof PALETTES;
+
+// Arguments : --palette <nom> et --out <dossier> (relatif à la racine du projet).
+const argv = process.argv.slice(2);
+const arg = (name: string) => {
+  const i = argv.indexOf(name);
+  return i >= 0 ? argv[i + 1] : undefined;
+};
+const paletteName = (arg("--palette") ?? "peche") as PaletteName;
+if (!(paletteName in PALETTES)) {
+  console.error(`palette inconnue : ${paletteName} (disponibles : ${Object.keys(PALETTES).join(", ")})`);
+  process.exit(1);
+}
+const { label: paletteLabel, ...paletteColors } = PALETTES[paletteName];
+const C: Record<string, RGBA> = { ...shared, ...paletteColors };
 
 /** Une frame = un tampon RGBA 32×32 avec quelques primitives de dessin. */
 class Frame {
@@ -326,12 +358,13 @@ function encodePng(w: number, h: number, rgba: Uint8Array): Buffer {
 }
 
 // --- Écriture ---------------------------------------------------------------
-const outDir = join(dirname(fileURLToPath(import.meta.url)), "..", "skins", "default");
+const root = join(dirname(fileURLToPath(import.meta.url)), "..");
+const outDir = join(root, arg("--out") ?? join("skins", "default"));
 mkdirSync(outDir, { recursive: true });
 writeFileSync(join(outDir, "spritesheet.png"), encodePng(W, H, sheet));
 
 const skin = {
-  name: "Deskling (provisoire)",
+  name: paletteLabel,
   author: "généré par scripts/gen-placeholder-sprites.ts",
   frameWidth: FRAME,
   frameHeight: FRAME,

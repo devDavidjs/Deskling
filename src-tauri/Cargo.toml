@@ -25,6 +25,7 @@ tauri-plugin-autostart = "2"
 tiny_http = "0.12.0"
 dirs = "7.0.0"
 getrandom = "0.4.4"
+base64 = "0.23.1"
 
 
 # Read the optimization guideline for more details: https://tauri.app/concept/size/#cargo-configuration

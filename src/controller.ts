@@ -11,10 +11,13 @@ import { setupPointer } from "./platform/pointer";
 import { quitApp } from "./platform/screen";
 import { createTray, popupContextMenu, type MenuActions, type MenuModel, type TrayHandle } from "./platform/tray";
 import { focusCountToday, incrementFocusCount, loadPrefs, savePrefs, type Prefs } from "./prefs";
-import type { LoadedSkin } from "./render/skin";
+import { loadCatalog, type SkinCatalog } from "./render/skin-catalog";
 
-export function startController(canvas: HTMLCanvasElement, skin: LoadedSkin): () => void {
+export function startController(canvas: HTMLCanvasElement, initialCatalog: SkinCatalog): () => void {
   let prefs = loadPrefs();
+  let catalog = initialCatalog;
+  /** Skin choisi, ou le premier disponible s'il a disparu. */
+  const pickSkin = () => (catalog.entries.find((e) => e.id === prefs.skin) ?? catalog.entries[0]).loaded;
   let autostart = false;
   let tray: TrayHandle | null = null;
   let focusToday = focusCountToday();
@@ -45,7 +48,7 @@ export function startController(canvas: HTMLCanvasElement, skin: LoadedSkin): ()
     return v.agents.working >= 2 ? `⚙ ${v.agents.working}` : null;
   };
 
-  const mascot = startMascot(canvas, skin, prefs, onEffects, badgeFor);
+  const mascot = startMascot(canvas, pickSkin(), prefs, onEffects, badgeFor);
 
   const applyServer = (enabled: boolean) => {
     void setServerEnabled(enabled)
@@ -73,6 +76,8 @@ export function startController(canvas: HTMLCanvasElement, skin: LoadedSkin): ()
     focusToday,
     autostart,
     server,
+    skins: catalog.entries.map((e) => ({ id: e.id, name: e.name })),
+    userSkinDir: catalog.userDir,
   });
 
   const actions: MenuActions = {
@@ -94,6 +99,18 @@ export function startController(canvas: HTMLCanvasElement, skin: LoadedSkin): ()
       applyServer(on);
     },
     setShowProjectName: (on) => update({ showProjectName: on }),
+    setSkin: (id) => {
+      update({ skin: id });
+      mascot.setSkin(pickSkin());
+    },
+    reloadSkins: () => {
+      void loadCatalog().then((c) => {
+        if (c.entries.length === 0) return;
+        catalog = c;
+        mascot.setSkin(pickSkin());
+        refreshMenus();
+      });
+    },
     setAutostart: (on) => {
       void (on ? enableAutostart() : disableAutostart())
         .then(autostartEnabled)

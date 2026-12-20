@@ -11,12 +11,18 @@ export class SpriteRenderer {
 
   constructor(
     private readonly canvas: HTMLCanvasElement,
-    private readonly loaded: LoadedSkin,
+    private loaded: LoadedSkin,
   ) {
     // willReadFrequently : on lit souvent un pixel (isOpaqueAt), ça évite des copies GPU→CPU.
     const ctx = canvas.getContext("2d", { willReadFrequently: true });
     if (!ctx) throw new Error("canvas 2D indisponible");
     this.ctx = ctx;
+  }
+
+  /** Change de skin à chaud (le prochain dessin utilisera le nouveau). */
+  setSkin(loaded: LoadedSkin): void {
+    this.loaded = loaded;
+    this.lastKey = "";
   }
 
   /** Aligne la taille interne du canvas sur les pixels physiques de l'écran. */

@@ -43,4 +43,4 @@ Mascotte de bureau en pixel art (Tauri 2 + React + TypeScript strict). Elle vit 
 - Toute nouvelle permission de fenêtre va dans `src-tauri/capabilities/default.json`.
 - Ne jamais affirmer qu'un comportement visuel fonctionne sans l'avoir vu : demander au propriétaire de tester, en précisant l'OS.
 - Aucune télémétrie. Les hooks Claude Code ne transmettent que le type d'événement, l'identifiant de session, le nom du dossier et la fenêtre du terminal, jamais de prompt ni de code. Ne jamais modifier `~/.claude/settings.json` de l'utilisateur.
-- Le projet avance par étapes (voir `docs/prompt-initial.md`) : s'arrêter après chacune pour validation.
+- Le projet avance par étapes (voir `docs/prompt-initial.md`, fichier local non versionné) : s'arrêter après chacune pour validation.

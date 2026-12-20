@@ -1,37 +1,37 @@
-# Créer un skin
+# Making a skin
 
-Un skin, c'est **un dossier avec deux fichiers** : rien à compiler, aucun code à toucher.
+A skin is **a folder with two files**: nothing to compile, no code to touch.
 
 ```
-mon-skin/
-├─ spritesheet.png   toutes les images, une animation par ligne
-└─ skin.json         la description de la planche
+my-skin/
+├─ spritesheet.png   all the frames, one animation per row
+└─ skin.json         describes the sheet
 ```
 
-## Où le déposer
+## Where to put it
 
-| Pour… | Dossier |
+| For… | Folder |
 |---|---|
-| toi seul | Windows : `%APPDATA%\dev.deskling.app\skins\mon-skin\`<br>macOS : `~/Library/Application Support/dev.deskling.app/skins/mon-skin/` |
-| l'intégrer au projet (pull request) | `skins/mon-skin/` dans le dépôt |
+| just you | Windows: `%APPDATA%\dev.deskling.app\skins\my-skin\`<br>macOS: `~/Library/Application Support/dev.deskling.app/skins/my-skin/` |
+| adding it to the project (pull request) | `skins/my-skin/` in the repository |
 
-Le chemin exact est affiché dans le menu **Skin → Mes skins : …**. Après avoir déposé ou modifié un skin, choisis **Skin → Recharger les skins**.
+The exact path is shown in the **Skin → My skins: …** menu. After adding or changing a skin, click **Skin → Reload skins**.
 
 ## spritesheet.png
 
-- Une grille de frames de taille fixe, par exemple 32×32 px.
-- **Une ligne par animation**, les frames de gauche à droite.
-- Fond **transparent** : les clics traversent les pixels transparents, et seuls les pixels visibles sont cliquables.
-- Le personnage regarde dans une direction (champ `facing`). Pour l'autre sens, l'app retourne l'image.
-- Le bas de la frame correspond au sol : les pieds doivent toucher la dernière ligne de pixels.
-- L'image est agrandie par un facteur **entier** (pixels nets). Avec des frames de 32 px, la taille moyenne affiche un agrandissement ×3.
+- A grid of fixed-size frames, for example 32×32 px.
+- **One row per animation**, frames from left to right.
+- **Transparent** background: clicks go through transparent pixels, and only visible pixels are clickable.
+- The character faces one direction (the `facing` field). For the other direction, the app flips the image.
+- The bottom of the frame is the ground: feet must touch the last row of pixels.
+- The image is scaled by an **integer** factor (crisp pixels). With 32 px frames, the medium size shows it at ×3.
 
 ## skin.json
 
 ```json
 {
-  "name": "Mon skin",
-  "author": "Ton nom",
+  "name": "My skin",
+  "author": "Your name",
   "frameWidth": 32,
   "frameHeight": 32,
   "facing": "right",
@@ -42,52 +42,52 @@ Le chemin exact est affiché dans le menu **Skin → Mes skins : …**. Après a
 }
 ```
 
-| Champ | Règle |
+| Field | Rule |
 |---|---|
-| `name` | texte affiché dans le menu |
-| `author` | facultatif |
-| `frameWidth`, `frameHeight` | entiers de 1 à 256 ; la taille de l'image doit en être un multiple |
-| `facing` | `"right"` ou `"left"` : sens dans lequel le personnage regarde sur la planche |
-| `animations.<nom>.row` | numéro de ligne, à partir de 0 |
-| `animations.<nom>.frames` | nombre de frames sur cette ligne |
-| `animations.<nom>.fps` | images par seconde, entre 0 (exclu) et 60 |
-| `animations.<nom>.loop` | `true` pour jouer en boucle |
+| `name` | label shown in the menu |
+| `author` | optional |
+| `frameWidth`, `frameHeight` | integers from 1 to 256; the image size must be a multiple of them |
+| `facing` | `"right"` or `"left"`: the direction the character faces on the sheet |
+| `animations.<name>.row` | row number, starting at 0 |
+| `animations.<name>.frames` | number of frames in that row |
+| `animations.<name>.fps` | frames per second, above 0 and up to 60 |
+| `animations.<name>.loop` | `true` to loop |
 
-### Animations reconnues
+### Recognized animations
 
-Seule **`idle`** est obligatoire : toute animation absente est remplacée par `idle`.
+Only **`idle`** is required: any missing animation falls back to `idle`.
 
-| Nom | Quand |
+| Name | When |
 |---|---|
-| `idle` | debout, au repos |
-| `walk` | marche |
-| `sit` | assise |
-| `sleep` | dort (après 5 min sans activité) |
-| `happy` | contente : clic, tâche finie, fin de concentration |
-| `grabbed` | soulevée à la souris |
-| `fall` | chute après avoir été lâchée |
-| `think` | une session Claude Code travaille |
-| `wave` | une session Claude Code attend ta réponse |
-| `stretch` | rappel de pause |
-| `focus` | minuteur de concentration (le skin par défaut met un casque) |
+| `idle` | standing, at rest |
+| `walk` | walking |
+| `sit` | sitting |
+| `sleep` | asleep (after 5 min of inactivity) |
+| `happy` | happy: click, task finished, end of focus session |
+| `grabbed` | picked up with the mouse |
+| `fall` | falling after being dropped |
+| `think` | a Claude Code session is working |
+| `wave` | a Claude Code session is waiting for your answer |
+| `stretch` | break reminder |
+| `focus` | focus timer (the default skin puts headphones on) |
 
-## Vérifier un skin
+## Checking a skin
 
 ```sh
-pnpm skin:validate chemin/vers/mon-skin
+pnpm skin:validate path/to/my-skin
 ```
 
-Le script signale chaque problème (dimensions, ligne hors de l'image, champ manquant…) et liste les animations absentes. L'app applique la même validation : un skin invalide n'apparaît pas dans le menu, et l'erreur s'affiche dans la console de développement.
+The script reports every problem (dimensions, row outside the image, missing field…) and lists missing animations. The app runs the same validation: an invalid skin doesn't show up in the menu, and the error appears in the developer console.
 
-## Partir d'un skin existant
+## Starting from an existing skin
 
 ```sh
-pnpm gen:sprites -- --palette menthe --out skins/mon-skin
+pnpm gen:sprites -- --palette menthe --out skins/my-skin
 ```
 
-Ce script génère les 11 animations du skin par défaut avec une autre palette de couleurs. Les palettes se trouvent au début de `scripts/gen-placeholder-sprites.ts`. Tu peux aussi copier `skins/default/` et redessiner la planche dans ton éditeur de pixel art préféré.
+This script generates the default skin's 11 animations with another color palette. Palettes are defined at the top of `scripts/gen-placeholder-sprites.ts`. You can also copy `skins/default/` and redraw the sheet in your favorite pixel-art editor.
 
-## Règles pour les skins du dépôt
+## Rules for skins in the repository
 
-- **Créature originale uniquement** : aucun personnage, aucune marque ni aucun style reconnaissable d'une œuvre existante.
-- Licence compatible MIT (ton propre travail, ou CC0).
+- **Original creatures only**: no character, brand or recognizable style from an existing work.
+- MIT-compatible license (your own work, or CC0).

@@ -1,17 +1,17 @@
-# Contribuer à Deskling
+# Contributing to Deskling
 
-Merci ! Les contributions les plus simples et les plus bienvenues : **les skins**.
+Thanks! The easiest and most welcome contributions are **skins**.
 
-## Proposer un skin
+## Submitting a skin
 
-1. Crée `skins/<nom>/` avec `spritesheet.png` et `skin.json` (voir [docs/skins.md](docs/skins.md)).
-2. Vérifie-le : `pnpm skin:validate skins/<nom>`.
-3. Teste-le dans l'app (`pnpm app`, puis menu *Skin*).
-4. Ouvre une pull request avec une capture.
+1. Create `skins/<name>/` with `spritesheet.png` and `skin.json` (see [docs/skins.md](docs/skins.md)).
+2. Check it: `pnpm skin:validate skins/<name>`.
+3. Try it in the app (`pnpm app`, then the *Skin* menu).
+4. Open a pull request with a screenshot.
 
-Règles : créature **originale** (aucun personnage existant ni marque), fond transparent, et tu dois avoir les droits sur les images. Le skin est publié sous la licence MIT du projet.
+Rules: an **original** creature (no existing character or brand), a transparent background, and you must own the rights to the artwork. The skin is released under the project's MIT license.
 
-## Contribuer au code
+## Contributing code
 
 ```sh
 pnpm install
@@ -20,20 +20,20 @@ pnpm test && pnpm typecheck
 cd src-tauri && cargo test --lib
 ```
 
-Avant d'ouvrir une PR :
+Before opening a PR:
 
-- `pnpm test`, `pnpm typecheck` et `cargo test --lib` passent.
-- Le moteur (`src/engine/`) reste **pur** : pas de React, de Tauri, de DOM, de `Date.now` ni de `Math.random`. Le test de pureté le vérifie.
-- Les appels à Tauri restent dans `src/platform/`.
-- Le Rust reste court et commenté, avec un code par OS choisi par `#[cfg]`.
-- Pour un changement visuel, précise sur quel OS tu l'as vu fonctionner (Windows, macOS ou les deux).
+- `pnpm test`, `pnpm typecheck` and `cargo test --lib` pass.
+- The engine (`src/engine/`) stays **pure**: no React, Tauri, DOM, `Date.now` or `Math.random`. The purity test enforces it.
+- Tauri calls stay in `src/platform/`.
+- Rust code stays short and commented, with per-OS code selected by `#[cfg]`.
+- For a visual change, say which OS you saw it working on (Windows, macOS or both).
 
-## Ce qu'on n'acceptera pas
+## What we won't accept
 
-- Toute télémétrie ou connexion sortante.
-- Lire les touches tapées, le contenu des prompts ou du code.
-- Modifier automatiquement la config de l'utilisateur (Claude Code ou autre).
+- Any telemetry or outgoing connection.
+- Reading keystrokes, prompt contents or code.
+- Automatically editing the user's config (Claude Code or anything else).
 
-## Signaler un bug
+## Reporting a bug
 
-Indique ton OS et sa version, l'échelle d'affichage (100 %, 125 %…) et le nombre d'écrans. Ce sont les causes les plus fréquentes de bugs de position.
+Include your OS and version, your display scaling (100%, 125%…) and the number of monitors. Those are the most common causes of positioning bugs.

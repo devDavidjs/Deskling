@@ -35,6 +35,7 @@ Mascotte de bureau en pixel art (Tauri 2 + React + TypeScript strict). Elle vit 
   - `server.rs` : serveur HTTP 127.0.0.1 + token ; `hook_cli.rs` : `deskling hook <type>` (toujours code 0) et `hook-config` ; `hook_config.rs` : port et token ; `focus.rs` : fenêtre du terminal (Windows) ; `skins.rs` : lecture des skins du dossier utilisateur
 - `skins/<nom>/` : `spritesheet.png` + `skin.json`, une animation par ligne. Guide : `docs/skins.md` ; skill `/new-skin`.
 - `docs/` : prompt initial et décisions d'architecture.
+- `.github/workflows/` : `ci.yml` (tests Windows + macOS) ; `release.yml` (tag `v*` → builds attachés à une release brouillon)
 
 ## Conventions
 

@@ -1,0 +1,62 @@
+# Builds Windows et macOS attachés à une release BROUILLON.
+# Déclenchement : pousser un tag "v0.1.0" (git tag v0.1.0 && git push origin v0.1.0),
+# ou lancer le workflow à la main depuis l'onglet Actions.
+# Rien n'est publié tant que tu n'as pas relu et publié le brouillon sur GitHub.
+# Builds non signés : voir la section Installation du README (SmartScreen / Gatekeeper).
+name: Release
+
+on:
+  push:
+    tags: ["v*"]
+  workflow_dispatch:
+
+permissions:
+  contents: write # nécessaire pour créer la release brouillon
+
+jobs:
+  build:
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            args: ""
+          # Un seul .dmg pour les Mac Intel et Apple Silicon.
+          - os: macos-latest
+            args: "--target universal-apple-darwin"
+    runs-on: ${{ matrix.os }}
+    steps:
+      - uses: actions/checkout@v4
+
+      - uses: pnpm/action-setup@v4
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 22
+          cache: pnpm
+      - run: pnpm install --frozen-lockfile
+
+      # On ne publie pas un build dont les tests échouent.
+      - run: pnpm typecheck
+      - run: pnpm test
+
+      - uses: dtolnay/rust-toolchain@stable
+        with:
+          targets: ${{ matrix.os == 'macos-latest' && 'aarch64-apple-darwin,x86_64-apple-darwin' || '' }}
+      - uses: swatinem/rust-cache@v2
+        with:
+          workspaces: src-tauri
+
+      - uses: tauri-apps/tauri-action@v0
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          tagName: ${{ github.ref_type == 'tag' && github.ref_name || 'v__VERSION__' }}
+          releaseName: "Deskling v__VERSION__"
+          releaseBody: |
+            Builds non signés. Au premier lancement :
+            - Windows : SmartScreen → « Informations complémentaires » → « Exécuter quand même ».
+            - macOS : Réglages Système → Confidentialité et sécurité → « Ouvrir quand même »,
+              ou `xattr -dr com.apple.quarantine /Applications/Deskling.app`.
+          releaseDraft: true
+          prerelease: false
+          args: ${{ matrix.args }}

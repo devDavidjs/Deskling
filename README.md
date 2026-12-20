@@ -71,6 +71,18 @@ cd src-tauri && cargo test --lib
 pnpm tauri build  # build de production
 ```
 
+### Publier une version
+
+Les workflows GitHub Actions lancent les tests sur Windows et macOS à chaque push (`ci.yml`). Pour une version (`release.yml`) :
+
+```sh
+# mettre à jour "version" dans package.json, src-tauri/tauri.conf.json et src-tauri/Cargo.toml
+git tag v0.1.0
+git push origin v0.1.0
+```
+
+Les installeurs Windows (`.msi`, `.exe`) et macOS (`.dmg` universel) sont attachés à une release **brouillon**. Rien n'est public tant que tu ne l'as pas publiée sur GitHub.
+
 Architecture et conventions : [CLAUDE.md](CLAUDE.md). Contribuer : [CONTRIBUTING.md](CONTRIBUTING.md).
 
 ## Licence
